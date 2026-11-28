@@ -6,7 +6,7 @@ I'm an **Engineering student at UBC** (Integrated Engineering, computer + financ
 
 What ties my work together is that the results can be checked. Hypotheses are written down and registered before the data that decides them is touched. Every important number is computed twice, by implementations written independently. Planted bugs prove the tests can fail. Final runs reproduce bit for bit, and on the chip, the hardware is formally proven equal to a separate spec.
 
-Right now that means a [pre-registered test of order-driven volatility](https://github.com/tavelarocque/itchbook#research-3-a-pre-registered-test-of-order-driven-volatility) on NASDAQ order-book data, a [protocol emulator chip](https://github.com/tavelarocque/protocol-emulator) for Jane Street's ASIC competition, and [exact computations](https://github.com/tavelarocque/spr-calibration-code) on an open problem in online calibration.
+Right now that means a [pre-registered test of order-driven volatility](https://github.com/tavelarocque/itchbook#research-3-a-pre-registered-test-of-order-driven-volatility) on NASDAQ order-book data, [a typed language whose compiler refuses look-ahead](https://github.com/tavelarocque/hitherto), a [protocol emulator chip](https://github.com/tavelarocque/protocol-emulator) for Jane Street's ASIC competition, and [exact computations](https://github.com/tavelarocque/spr-calibration-code) on an open problem in online calibration.
 
 ---
 
@@ -26,6 +26,22 @@ A C++20 engine that rebuilds NASDAQ's full order-by-order (L3) book from raw Tot
 `C++20` `CMake` `GoogleTest` `RapidCheck` `libFuzzer` `Python` `NumPy` `PyTorch` `Pre-registration`
 
 [GitHub](https://github.com/tavelarocque/itchbook) · [Walkthroughs (PDF)](https://github.com/tavelarocque/itchbook/tree/main/docs) · [Pre-registration](https://osf.io/z4t7x)
+
+---
+
+### 🛡️ [Hitherto: a typed language that refuses look-ahead](https://github.com/tavelarocque/hitherto)
+
+A backtest that peeks at the future looks brilliant and then loses money live. Hitherto makes that peek a compile error. Every stream in a program carries how long after the fact its data becomes known, and a feature whose value depends on data from its own future does not compile. It extends Xavier Fonseca's availability types ([arXiv 2607.04958](https://arxiv.org/abs/2607.04958)) with time-series operators (bars, rolling windows, as-of joins, comparisons across stocks) and compiles to Python with pandas.
+
+- **Written twice.** There are two compilers, in OCaml and in Python, and on 9,000 random programs they must agree to the character: tokens, syntax trees, types, error messages and generated code. The Python one installs with `pip install git+https://github.com/tavelarocque/hitherto` and needs no OCaml.
+- **The promise is tested, not assumed.** The generated code is run twice on data that agrees up to a cut and differs after it, and every output row known by the cut must be identical. On one day of 200 NASDAQ stocks, the compiled program matched a hand-written pandas version on all **31,363,813** rows.
+- **A leak that shipped.** Four example strategies published for the freqtrade bot, already flagged by their maintainers, scale an indicator by its smallest and largest value over the whole table. Written in Hitherto, that feature is refused. On 200 simulated random-walk days the pattern earns **+0.39%** per trade where an honest scale earns **-0.01%**.
+- **Its own mistakes, written up.** The pre-registered average for that measurement divided each day by a trade count known only at the day's end, and made the honest rule look profitable at almost seven standard errors. A later pandas release changed the last digit of a sum depending on missing values further along the series, and the test above caught it.
+- **552 planted bugs**, all caught. CI runs both compilers on four versions of pandas.
+
+`OCaml` `Menhir` `ppx_expect` `Python` `pandas` `Differential testing` `Mutation testing` `GitHub Actions`
+
+[GitHub](https://github.com/tavelarocque/hitherto) · [Walkthroughs](https://github.com/tavelarocque/hitherto/tree/main/docs) · [One-page write-up](https://github.com/tavelarocque/hitherto/blob/main/WRITEUP.md)
 
 ---
 
@@ -167,6 +183,7 @@ Independent research on the optimal rate of sequential calibration error, an ope
   - formal equivalence proofs;
   - bit-identical reproduction.
 - **Quantitative methods:** SVI smiles · Breeden–Litzenberger densities · Carr–Madan replication · implied binomial trees · Black-76 · Greeks · Avellaneda–Stoikov market making · markouts and order-flow toxicity
+- **Programming languages:** type systems for look-ahead, parsers (Menhir), compilers to Python, differential testing of two implementations
 - **Market microstructure:** L3 book reconstruction from TotalView-ITCH · queue-position models · multi-level OFI · DeepLOB · propagator models · cost-aware evaluation
 - **Game theory:** CFR, CFR+, Linear / Discounted CFR, Monte Carlo CFR · exact and local best response · abstraction
 - **AI evaluation:** Inspect · sandboxed execution of model-written code · re-scoring and replay gates
